@@ -1,5 +1,8 @@
 # End-to-End Customer Churn Prediction
 
+**Live Demo:** [https://end-to-end-customer-churn-prediction-kwzu.onrender.com](https://end-to-end-customer-churn-prediction-kwzu.onrender.com)
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render%20Web%20App-46E3B7?logo=render&logoColor=white)](https://end-to-end-customer-churn-prediction-kwzu.onrender.com)
 [![CI/CD - Lint, Test, Smoke Check, GHCR & Render](https://github.com/Hariom9951/End-to-End-Customer-Churn-Prediction/actions/workflows/test.yml/badge.svg)](https://github.com/Hariom9951/End-to-End-Customer-Churn-Prediction/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7-F7931E?logo=scikitlearn&logoColor=white)
@@ -12,6 +15,18 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 An end-to-end, leakage-free machine learning and customer retention analytics platform built on the IBM Telco Customer Churn dataset (`7,043` customers) and engineered for **completely free production deployment** via **GitHub Container Registry (GHCR)** and a **single Render Free Web Service** (`512 MB RAM`, `0.1 CPU`).
+
+---
+
+## Live Deployment
+
+- **Status:** Deployed & Verified Live on **Render's free tier** using Docker images published through **GitHub Container Registry (GHCR)** and **GitHub Actions CI/CD**.
+- **Interactive Dashboard:** https://end-to-end-customer-churn-prediction-kwzu.onrender.com
+- **Swagger API Documentation:** https://end-to-end-customer-churn-prediction-kwzu.onrender.com/docs
+- **Health Check:** https://end-to-end-customer-churn-prediction-kwzu.onrender.com/health
+- **Model Information:** https://end-to-end-customer-churn-prediction-kwzu.onrender.com/model-info
+
+> **Note:** Because Render's free web service sleeps after inactivity, the first request after an idle period may take longer (typically 15–40 seconds) while the container wakes up.
 
 ---
 
@@ -199,7 +214,7 @@ pytest tests/ -v
 - **CI/CD (`.github/workflows/test.yml`):** On push/PR, runs Ruff lint, Pytest (`13` tests), required artifact checks, `linux/amd64` Docker build, and container smoke tests under `--memory=512m --cpus=0.1`. On `main` push only, publishes `:latest` and `:sha-<commit>` to `ghcr.io/hariom9951/end-to-end-customer-churn-prediction` via `GITHUB_TOKEN`, and triggers `RENDER_DEPLOY_HOOK_URL` (with verified image digest) if configured.
 - **Manual Retraining (`.github/workflows/train.yml`):** Triggered via `workflow_dispatch` to refresh model and analytics artifacts on demand.
 - **Full Deployment Walkthrough (GHCR Public visibility, Render Existing Image / `render.yaml`, GitHub Secrets, Cold Starts & Troubleshooting):** See **[DEPLOYMENT.md](DEPLOYMENT.md)**.
-- **Live Demo URL:** *(Pending initial GHCR push & Render service creation — deploy following `DEPLOYMENT.md` and add your `https://<service>.onrender.com` URL here.)*
+- **Live Deployment:** Deployed at [https://end-to-end-customer-churn-prediction-kwzu.onrender.com](https://end-to-end-customer-churn-prediction-kwzu.onrender.com) (see [Live Deployment](#live-deployment) for API, health-check, and Swagger links).
 
 ---
 
