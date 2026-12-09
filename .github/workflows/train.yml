@@ -1,0 +1,57 @@
+name: Manual Model Retraining & Artifact Refresh
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_artifacts:
+        description: "Commit regenerated models/ and reports/ artifacts back to branch"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  retrain-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 & install training dependencies
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-*.txt
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-train.txt
+
+      - name: Run full training, tuning, explainability, clustering & analytics bundle
+        run: |
+          python -m src.train
+          python -m src.shap_explain
+          python -m src.segmentation
+          python -m src.drift
+          python -m src.build_analytics
+
+      - name: Upload regenerated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: churn-model-and-analytics-artifacts
+          path: |
+            models/
+            reports/
+
+      - name: Optionally commit updated artifacts
+        if: inputs.commit_artifacts == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add models/ reports/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh trained model and analytics artifacts"
+            git push
+          fi

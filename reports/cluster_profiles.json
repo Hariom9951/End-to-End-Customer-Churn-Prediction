@@ -1,0 +1,53 @@
+[
+  {
+    "cluster": 0,
+    "customer_count": 1939,
+    "churn_rate": 0.1233,
+    "avg_tenure": 28.0959,
+    "avg_monthly_charges": 24.1471,
+    "avg_total_charges": 672.5684,
+    "total_monthly_revenue": 46821.25,
+    "at_risk_monthly_revenue": 6611.2,
+    "avg_services": 1.1681,
+    "month_to_month_pct": 0.4234,
+    "fiber_pct": 0.0,
+    "autopay_pct": 0.4136,
+    "customer_share": 0.2753,
+    "segment_name": "Budget Steady Loyalists",
+    "retention_recommendation": "Low-touch automated retention; focus on gentle cross-sell of value-added services and autopay enrollment."
+  },
+  {
+    "cluster": 1,
+    "customer_count": 2890,
+    "churn_rate": 0.4433,
+    "avg_tenure": 16.0536,
+    "avg_monthly_charges": 71.9654,
+    "avg_total_charges": 1121.9546,
+    "total_monthly_revenue": 207980.0,
+    "at_risk_monthly_revenue": 98356.0,
+    "avg_services": 3.1789,
+    "month_to_month_pct": 0.8626,
+    "fiber_pct": 0.5713,
+    "autopay_pct": 0.3031,
+    "customer_share": 0.4103,
+    "segment_name": "High-Spend At-Risk Newcomers",
+    "retention_recommendation": "Target immediately with 1-year contract upgrade discounts, onboarding check-ins, and security/tech-support bundle trials."
+  },
+  {
+    "cluster": 2,
+    "customer_count": 2214,
+    "churn_rate": 0.1576,
+    "avg_tenure": 57.4151,
+    "avg_monthly_charges": 90.9283,
+    "avg_total_charges": 5202.9155,
+    "total_monthly_revenue": 201315.35,
+    "at_risk_monthly_revenue": 34163.65,
+    "avg_services": 4.6581,
+    "month_to_month_pct": 0.2534,
+    "fiber_pct": 0.6527,
+    "autopay_pct": 0.6269,
+    "customer_share": 0.3144,
+    "segment_name": "High-Value Loyalists",
+    "retention_recommendation": "Protect VIP revenue with proactive loyalty perks, multi-year renewal incentives, and dedicated priority support."
+  }
+]

@@ -1,0 +1,52 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: churn-prediction-api
+    ports:
+      - "10000:10000"
+    env_file:
+      - .env.example
+    environment:
+      - PORT=10000
+      - LOG_LEVEL=INFO
+      - OMP_NUM_THREADS=1
+      - OPENBLAS_NUM_THREADS=1
+      - MKL_NUM_THREADS=1
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "0.10"
+    restart: unless-stopped
+
+  streamlit-local:
+    image: python:3.10-slim
+    container_name: churn-local-streamlit
+    profiles: ["local-streamlit"]
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements-dev.txt &&
+             streamlit run dashboard/app.py --server.port=8501 --server.address=0.0.0.0"
+    ports:
+      - "8501:8501"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: churn-analytics-postgres
+    profiles: ["analytics"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-telco_churn}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+volumes:
+  pgdata:

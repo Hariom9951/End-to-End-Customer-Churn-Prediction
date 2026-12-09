@@ -1,0 +1,56 @@
+# Version control, CI, and editor files
+.git/
+.github/
+.gitignore
+.env
+.vscode/
+.idea/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# Training-only code, notebooks, tests, SQL, and optional local Streamlit UI
+notebooks/
+tests/
+sql/
+dashboard/
+data/
+mlruns/
+mlruns.db
+*.db
+src/ingest.py
+src/tune.py
+src/train.py
+src/evaluate.py
+src/shap_explain.py
+src/segmentation.py
+src/drift.py
+src/build_analytics.py
+
+# Exclude non-production models and heavy report assets while keeping analytics_bundle.json
+models/best_params.json
+models/segmentation_pipeline.joblib
+reports/*.png
+reports/*.csv
+reports/cluster_profiles.json
+reports/drift_report.json
+reports/explainability_summary.json
+reports/final_test_metrics.json
+reports/imbalance_comparison.json
+reports/model_comparison.json
+
+# Docs
+README.md
+MODEL_CARD.md
+DEPLOYMENT.md
+requirements.txt
+requirements-train.txt
+requirements-dev.txt
+docker-compose.yml
+render.yaml

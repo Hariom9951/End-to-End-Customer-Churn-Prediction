@@ -1,0 +1,54 @@
+feature,mean_abs_shap
+MonthlyCharges,1.53106
+num_services,0.63048
+InternetService_Fiber optic,0.62573
+InternetService_DSL,0.54529
+Contract_Month-to-month,0.41265
+Contract_Two year,0.37491
+charges_per_month,0.36787
+charge_ratio_to_monthly,0.34189
+TotalCharges,0.3276
+MultipleLines_No,0.18341
+high_risk,0.1807
+PaperlessBilling_No,0.17513
+MultipleLines_Yes,0.14249
+InternetService_No,0.14131
+OnlineSecurity_No internet service,0.14131
+TechSupport_No internet service,0.14131
+OnlineBackup_No internet service,0.14131
+StreamingMovies_No internet service,0.14131
+DeviceProtection_No internet service,0.14131
+StreamingTV_No internet service,0.14131
+OnlineSecurity_No,0.13296
+Dependents_Yes,0.11724
+Partner_No,0.10503
+StreamingMovies_Yes,0.1027
+DeviceProtection_Yes,0.10217
+StreamingTV_Yes,0.10118
+OnlineBackup_No,0.10062
+gender_Female,0.0935
+PaymentMethod_Mailed check,0.09058
+is_long_tenure,0.08906
+has_auto_payment,0.0881
+has_protection_bundle,0.08536
+OnlineSecurity_Yes,0.08293
+gender_Male,0.08225
+DeviceProtection_No,0.08133
+is_new_customer,0.07958
+StreamingMovies_No,0.07427
+StreamingTV_No,0.07377
+tenure,0.07258
+Partner_Yes,0.0705
+OnlineBackup_Yes,0.06305
+Contract_One year,0.05216
+MultipleLines_No phone service,0.04695
+PhoneService_No,0.04695
+SeniorCitizen,0.0389
+PaymentMethod_Electronic check,0.03732
+PaymentMethod_Credit card (automatic),0.03302
+Dependents_No,0.03097
+PaymentMethod_Bank transfer (automatic),0.02793
+TechSupport_Yes,0.02268
+PhoneService_Yes,0.01253
+PaperlessBilling_Yes,0.00552
+TechSupport_No,0.00341

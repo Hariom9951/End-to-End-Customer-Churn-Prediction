@@ -1,0 +1,5 @@
+feature,vif,severity
+TotalCharges,9.544,Moderate (5-10)
+tenure,5.847,Moderate (5-10)
+MonthlyCharges,3.314,Low (<5)
+SeniorCitizen,1.054,Low (<5)

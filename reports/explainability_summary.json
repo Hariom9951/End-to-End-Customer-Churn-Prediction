@@ -1,0 +1,276 @@
+{
+  "explainer_model": "LogisticRegression",
+  "top_shap_features": [
+    {
+      "feature": "MonthlyCharges",
+      "mean_abs_shap": 1.53106
+    },
+    {
+      "feature": "num_services",
+      "mean_abs_shap": 0.63048
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "mean_abs_shap": 0.62573
+    },
+    {
+      "feature": "InternetService_DSL",
+      "mean_abs_shap": 0.54529
+    },
+    {
+      "feature": "Contract_Month-to-month",
+      "mean_abs_shap": 0.41265
+    },
+    {
+      "feature": "Contract_Two year",
+      "mean_abs_shap": 0.37491
+    },
+    {
+      "feature": "charges_per_month",
+      "mean_abs_shap": 0.36787
+    },
+    {
+      "feature": "charge_ratio_to_monthly",
+      "mean_abs_shap": 0.34189
+    },
+    {
+      "feature": "TotalCharges",
+      "mean_abs_shap": 0.3276
+    },
+    {
+      "feature": "MultipleLines_No",
+      "mean_abs_shap": 0.18341
+    },
+    {
+      "feature": "high_risk",
+      "mean_abs_shap": 0.1807
+    },
+    {
+      "feature": "PaperlessBilling_No",
+      "mean_abs_shap": 0.17513
+    },
+    {
+      "feature": "MultipleLines_Yes",
+      "mean_abs_shap": 0.14249
+    },
+    {
+      "feature": "InternetService_No",
+      "mean_abs_shap": 0.14131
+    },
+    {
+      "feature": "OnlineSecurity_No internet service",
+      "mean_abs_shap": 0.14131
+    }
+  ],
+  "top_permutation_features": [
+    {
+      "feature": "TotalCharges",
+      "importance_mean": 0.33955,
+      "importance_std": 0.01259
+    },
+    {
+      "feature": "InternetService",
+      "importance_mean": 0.12907,
+      "importance_std": 0.01285
+    },
+    {
+      "feature": "MonthlyCharges",
+      "importance_mean": 0.08922,
+      "importance_std": 0.00906
+    },
+    {
+      "feature": "tenure",
+      "importance_mean": 0.07035,
+      "importance_std": 0.00802
+    },
+    {
+      "feature": "Contract",
+      "importance_mean": 0.04594,
+      "importance_std": 0.005
+    },
+    {
+      "feature": "StreamingMovies",
+      "importance_mean": 0.01784,
+      "importance_std": 0.00313
+    },
+    {
+      "feature": "StreamingTV",
+      "importance_mean": 0.01759,
+      "importance_std": 0.00433
+    },
+    {
+      "feature": "MultipleLines",
+      "importance_mean": 0.00861,
+      "importance_std": 0.0022
+    },
+    {
+      "feature": "OnlineBackup",
+      "importance_mean": 0.00686,
+      "importance_std": 0.00189
+    },
+    {
+      "feature": "OnlineSecurity",
+      "importance_mean": 0.00615,
+      "importance_std": 0.00217
+    },
+    {
+      "feature": "TechSupport",
+      "importance_mean": 0.00297,
+      "importance_std": 0.00112
+    },
+    {
+      "feature": "PaymentMethod",
+      "importance_mean": 0.00254,
+      "importance_std": 0.00137
+    },
+    {
+      "feature": "DeviceProtection",
+      "importance_mean": 0.00254,
+      "importance_std": 0.0011
+    },
+    {
+      "feature": "PaperlessBilling",
+      "importance_mean": 0.0024,
+      "importance_std": 0.00155
+    },
+    {
+      "feature": "PhoneService",
+      "importance_mean": 0.00226,
+      "importance_std": 0.00205
+    }
+  ],
+  "ablation_results": [
+    {
+      "ablation_experiment": "Drop Contract",
+      "cv_roc_auc_mean": 0.8443,
+      "cv_roc_auc_std": 0.0147,
+      "auc_drop_vs_full": 0.0062
+    },
+    {
+      "ablation_experiment": "Drop Internet & Add-on Services",
+      "cv_roc_auc_mean": 0.8446,
+      "cv_roc_auc_std": 0.0129,
+      "auc_drop_vs_full": 0.0059
+    },
+    {
+      "ablation_experiment": "Drop Tenure & Lifecycle",
+      "cv_roc_auc_mean": 0.8467,
+      "cv_roc_auc_std": 0.0152,
+      "auc_drop_vs_full": 0.0038
+    },
+    {
+      "ablation_experiment": "Drop Payment & Billing",
+      "cv_roc_auc_mean": 0.847,
+      "cv_roc_auc_std": 0.0141,
+      "auc_drop_vs_full": 0.0035
+    },
+    {
+      "ablation_experiment": "Drop Charges (Monthly & Total)",
+      "cv_roc_auc_mean": 0.8479,
+      "cv_roc_auc_std": 0.0131,
+      "auc_drop_vs_full": 0.0026
+    },
+    {
+      "ablation_experiment": "Drop Demographics",
+      "cv_roc_auc_mean": 0.8505,
+      "cv_roc_auc_std": 0.0146,
+      "auc_drop_vs_full": 0.0001
+    },
+    {
+      "ablation_experiment": "Full Feature Set",
+      "cv_roc_auc_mean": 0.8505,
+      "cv_roc_auc_std": 0.0141,
+      "auc_drop_vs_full": 0.0
+    }
+  ],
+  "example_explanations": [
+    {
+      "label": "High-Risk Example",
+      "predicted_probability": 0.931,
+      "actual_churn": 1,
+      "profile": {
+        "Contract": "Month-to-month",
+        "tenure": 1,
+        "InternetService": "Fiber optic",
+        "PaymentMethod": "Electronic check",
+        "MonthlyCharges": 95.1
+      },
+      "top_drivers": [
+        {
+          "feature": "MonthlyCharges",
+          "shap_value": -1.7867,
+          "impact": "decreases_churn_risk"
+        },
+        {
+          "feature": "charge_ratio_to_monthly",
+          "shap_value": 1.2363,
+          "impact": "increases_churn_risk"
+        },
+        {
+          "feature": "InternetService_Fiber optic",
+          "shap_value": 0.7109,
+          "impact": "increases_churn_risk"
+        },
+        {
+          "feature": "num_services",
+          "shap_value": 0.4229,
+          "impact": "increases_churn_risk"
+        },
+        {
+          "feature": "InternetService_DSL",
+          "shap_value": 0.4156,
+          "impact": "increases_churn_risk"
+        },
+        {
+          "feature": "TotalCharges",
+          "shap_value": 0.3896,
+          "impact": "increases_churn_risk"
+        }
+      ]
+    },
+    {
+      "label": "Low-Risk Example",
+      "predicted_probability": 0.0043,
+      "actual_churn": 0,
+      "profile": {
+        "Contract": "Two year",
+        "tenure": 61,
+        "InternetService": "No",
+        "PaymentMethod": "Credit card (automatic)",
+        "MonthlyCharges": 19.75
+      },
+      "top_drivers": [
+        {
+          "feature": "MonthlyCharges",
+          "shap_value": 2.6756,
+          "impact": "increases_churn_risk"
+        },
+        {
+          "feature": "num_services",
+          "shap_value": -0.9945,
+          "impact": "decreases_churn_risk"
+        },
+        {
+          "feature": "Contract_Two year",
+          "shap_value": -0.7802,
+          "impact": "decreases_churn_risk"
+        },
+        {
+          "feature": "InternetService_Fiber optic",
+          "shap_value": -0.5602,
+          "impact": "decreases_churn_risk"
+        },
+        {
+          "feature": "charges_per_month",
+          "shap_value": -0.5336,
+          "impact": "decreases_churn_risk"
+        },
+        {
+          "feature": "charge_ratio_to_monthly",
+          "shap_value": -0.5294,
+          "impact": "decreases_churn_risk"
+        }
+      ]
+    }
+  ]
+}

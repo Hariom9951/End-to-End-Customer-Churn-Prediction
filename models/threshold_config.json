@@ -1,0 +1,22 @@
+{
+  "default_threshold": 0.5,
+  "default_f1": 0.5987,
+  "default_error_cost": 259550.0,
+  "f1_optimal_threshold": 0.325,
+  "f1_optimal_score": 0.6445,
+  "cost_optimal_threshold": 0.09,
+  "cost_optimal_error_cost": 132850.0,
+  "cost_optimal_flagged_rate": 0.6248,
+  "budget_constrained_threshold": 0.325,
+  "budget_constrained_error_cost": 175500.0,
+  "budget_constrained_flagged_rate": 0.3488,
+  "fp_cost": 50.0,
+  "fn_cost": 350.0,
+  "max_contact_rate": 0.35,
+  "selected_threshold": 0.325,
+  "selection_rationale": "Cost-sensitive threshold (0.33) minimizes expected FN/FP cost ($350/$50) while keeping outreach within the 35% retention campaign capacity budget.",
+  "model_name": "Logistic Regression",
+  "calibrated": false,
+  "uncalibrated_oof_brier": 0.133,
+  "calibrated_oof_brier": 0.133
+}

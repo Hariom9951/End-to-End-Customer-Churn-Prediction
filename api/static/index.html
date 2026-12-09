@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telco Customer Churn Intelligence | End-to-End ML Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div id="global-loader" class="loader-overlay">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <h2 id="loader-title">Loading Churn Intelligence Dashboard...</h2>
+      <p id="loader-msg">
+        Fetching precomputed analytics and model metadata.
+      </p>
+      <p id="cold-start-note" class="muted hidden">
+        Render free-tier instances sleep after inactivity — initial cold starts may take 15–40 seconds. Thank you for waiting!
+      </p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <button id="menu-toggle" class="menu-btn" aria-label="Toggle navigation">☰</button>
+      <div>
+        <span class="brand-title">Telco Churn Intelligence</span>
+        <span class="brand-badge" id="model-badge">Loading model...</span>
+      </div>
+    </div>
+    <div class="topbar-links">
+      <a href="/docs" target="_blank" rel="noopener" class="pill-link">Swagger API (/docs)</a>
+      <a href="/health" target="_blank" rel="noopener" class="pill-link">Health (/health)</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <nav class="nav-list" aria-label="Dashboard sections">
+        <button class="nav-item active" data-section="overview">1. Executive Overview</button>
+        <button class="nav-item" data-section="churn-stats">2. Churn Statistics</button>
+        <button class="nav-item" data-section="eda">3. Exploratory Data Analysis</button>
+        <button class="nav-item" data-section="statistics">4. Statistical Testing</button>
+        <button class="nav-item" data-section="models">5. Model Comparison</button>
+        <button class="nav-item highlight" data-section="predict">6. Live Churn Prediction</button>
+        <button class="nav-item" data-section="explainability">7. Model Explainability</button>
+        <button class="nav-item" data-section="segmentation">8. Customer Segmentation</button>
+        <button class="nav-item" data-section="roi">9. Business &amp; ROI Calculator</button>
+        <button class="nav-item" data-section="methodology">10. Project &amp; Methodology</button>
+      </nav>
+      <div class="sidebar-footer">
+        <p><strong>Author:</strong> Hariom Yadav</p>
+        <p class="muted">Deployed on Render Free Tier (512MB RAM / 0.1 CPU)</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div id="error-banner" class="alert error hidden"></div>
+
+      <!-- 1. EXECUTIVE OVERVIEW -->
+      <section id="sec-overview" class="panel active">
+        <div class="section-header">
+          <h1>Executive Overview</h1>
+          <p class="subtitle">Leakage-free churn prediction, explainable risk scoring, segmentation, and financial simulation on 7,043 IBM Telco customers.</p>
+        </div>
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Churn Rate by Contract Type</h3>
+            <div id="chart-overview-contract" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Customer Segments (Avg Tenure vs Monthly Charge)</h3>
+            <div id="chart-overview-segments" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CHURN STATISTICS -->
+      <section id="sec-churn-stats" class="panel">
+        <div class="section-header">
+          <h1>Customer Churn &amp; Revenue Statistics</h1>
+          <p class="subtitle">Empirical baseline distributions across customer base, MRR exposure, and contract/billing risk cohorts.</p>
+        </div>
+        <div class="kpi-grid" id="stats-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Retained vs. Churned Customer &amp; MRR Share</h3>
+            <div id="chart-churn-share" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Monthly Revenue Lost by Internet Service</h3>
+            <div id="chart-mrr-internet" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EXPLORATORY DATA ANALYSIS -->
+      <section id="sec-eda" class="panel">
+        <div class="section-header">
+          <h1>Exploratory Data Analysis</h1>
+          <p class="subtitle">Interactive breakdowns across categorical drivers, tenure/charge distributions, cohort heatmaps, and correlations.</p>
+        </div>
+        <div class="card controls-row">
+          <label for="eda-driver-select"><strong>Select Categorical Driver:</strong></label>
+          <select id="eda-driver-select">
+            <option value="Contract">Contract Type</option>
+            <option value="InternetService">Internet Service</option>
+            <option value="PaymentMethod">Payment Method</option>
+            <option value="OnlineSecurity">Online Security</option>
+            <option value="TechSupport">Tech Support</option>
+            <option value="PaperlessBilling">Paperless Billing</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 id="eda-driver-title">Churn Rate by Driver</h3>
+            <div id="chart-eda-driver" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Churn Rate (%) by Tenure Cohort &amp; Contract</h3>
+            <div id="chart-eda-cohort" class="plot-box"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Tenure Distribution by Churn</h3>
+            <div id="chart-eda-tenure-hist" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Feature &amp; Churn Correlation Matrix</h3>
+            <div id="chart-eda-corr" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. STATISTICAL TESTING -->
+      <section id="sec-statistics" class="panel">
+        <div class="section-header">
+          <h1>Statistical Analysis &amp; Hypothesis Testing</h1>
+          <p class="subtitle">SciPy &amp; Statsmodels parametric/non-parametric tests with effect sizes, 95% CIs, VIF diagnostics, and Holm-Bonferroni correction.</p>
+        </div>
+        <div class="alert info">
+          <strong>Methodological Note:</strong> Statistical association tests evaluate dependence in observational data and do <em>not</em> establish causal relationships.
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Categorical Effect Size (Cramér's V)</h3>
+            <div id="chart-cramers-v" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Multicollinearity (Variance Inflation Factor)</h3>
+            <div id="chart-vif" class="plot-box"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Holm-Bonferroni Corrected Hypothesis Tests</h3>
+          <div class="table-wrap">
+            <table id="table-stats-tests"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MODEL COMPARISON -->
+      <section id="sec-models" class="panel">
+        <div class="section-header">
+          <h1>Model Performance Comparison &amp; Thresholding</h1>
+          <p class="subtitle">5-fold stratified CV and untouched holdout test evaluation across Dummy Baseline, Logistic Regression, Random Forest, and XGBoost.</p>
+        </div>
+        <div class="card">
+          <h3>Cross-Validation &amp; Holdout Test Metrics</h3>
+          <div class="table-wrap"><table id="table-model-comparison"></table></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>ROC Curves (Holdout Test Set)</h3>
+            <div id="chart-roc" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Precision-Recall Curves (Holdout Test Set)</h3>
+            <div id="chart-pr" class="plot-box"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>OOF Threshold Trade-Off &amp; Error Cost ($350 FN / $50 FP)</h3>
+            <div id="chart-threshold" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Holdout 95% Bootstrap CIs (Final Selected Model)</h3>
+            <div class="table-wrap"><table id="table-bootstrap"></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Class Imbalance Strategy Comparison (Within 5-Fold CV Training Folds Only)</h3>
+          <div class="table-wrap"><table id="table-imbalance"></table></div>
+        </div>
+      </section>
+
+      <!-- 6. LIVE CHURN PREDICTION -->
+      <section id="sec-predict" class="panel">
+        <div class="section-header">
+          <h1>Interactive Customer Churn Prediction</h1>
+          <p class="subtitle">Enter original customer attributes (no manual encoding or scaling). Predictions use the saved pipeline and validated cost-sensitive threshold.</p>
+        </div>
+
+        <div class="card controls-row">
+          <span><strong>Quick Presets:</strong></span>
+          <button type="button" class="btn-secondary" id="preset-high-risk">High-Risk New Fiber</button>
+          <button type="button" class="btn-secondary" id="preset-loyal">Loyal Two-Year Bundle</button>
+        </div>
+
+        <div class="grid-predict">
+          <form id="predict-form" class="card form-grid">
+            <div class="field">
+              <label for="f-gender">Gender</label>
+              <select id="f-gender" name="gender">
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-senior">Senior Citizen</label>
+              <select id="f-senior" name="SeniorCitizen">
+                <option value="0">No (0)</option>
+                <option value="1">Yes (1)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-partner">Partner</label>
+              <select id="f-partner" name="Partner">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-dependents">Dependents</label>
+              <select id="f-dependents" name="Dependents">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-tenure">Tenure (Months, 0–120)</label>
+              <input id="f-tenure" name="tenure" type="number" min="0" max="120" value="3" required />
+            </div>
+            <div class="field">
+              <label for="f-contract">Contract</label>
+              <select id="f-contract" name="Contract">
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone Service</label>
+              <select id="f-phone" name="PhoneService">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-multi">Multiple Lines</label>
+              <select id="f-multi" name="MultipleLines">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+                <option value="No phone service">No phone service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-internet">Internet Service</label>
+              <select id="f-internet" name="InternetService">
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="DSL">DSL</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-sec">Online Security</label>
+              <select id="f-sec" name="OnlineSecurity">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-backup">Online Backup</label>
+              <select id="f-backup" name="OnlineBackup">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-protect">Device Protection</label>
+              <select id="f-protect" name="DeviceProtection">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-tech">Tech Support</label>
+              <select id="f-tech" name="TechSupport">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-tv">Streaming TV</label>
+              <select id="f-tv" name="StreamingTV">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-movies">Streaming Movies</label>
+              <select id="f-movies" name="StreamingMovies">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-paperless">Paperless Billing</label>
+              <select id="f-paperless" name="PaperlessBilling">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-payment">Payment Method</label>
+              <select id="f-payment" name="PaymentMethod">
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-monthly">Monthly Charges ($)</label>
+              <input id="f-monthly" name="MonthlyCharges" type="number" step="0.05" min="0" max="500" value="89.50" required />
+            </div>
+            <div class="field">
+              <label for="f-total">Total Charges ($ — optional if tenure=0)</label>
+              <input id="f-total" name="TotalCharges" type="number" step="0.05" min="0" max="50000" value="268.50" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="predict-submit-btn">Predict Churn Risk</button>
+              <span id="predict-status" class="muted"></span>
+            </div>
+          </form>
+
+          <div class="card" id="predict-result-card">
+            <h3>Prediction Output</h3>
+            <div id="predict-empty" class="muted">Submit the customer form to compute churn probability, risk classification, exact Linear SHAP drivers, and retention recommendation.</div>
+            <div id="predict-result-body" class="hidden">
+              <div class="kpi-grid-3">
+                <div class="mini-kpi">
+                  <span class="label">Probability</span>
+                  <strong id="res-prob">—</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span class="label">Decision</span>
+                  <strong id="res-decision">—</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span class="label">Risk Tier</span>
+                  <strong id="res-tier">—</strong>
+                </div>
+              </div>
+              <div id="chart-predict-gauge" class="plot-box-sm"></div>
+              <div class="alert success" id="res-action"></div>
+              <h4>Top Contributing Features — Log-Odds (<span id="res-method">exact_linear_shap</span>)</h4>
+              <div id="chart-predict-shap" class="plot-box-sm"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. EXPLAINABILITY -->
+      <section id="sec-explainability" class="panel">
+        <div class="section-header">
+          <h1>Explainable AI (SHAP, Permutation &amp; Ablation)</h1>
+          <p class="subtitle">Global Linear SHAP attribution, holdout permutation importance, CV feature-group ablation, and precomputed example customer profiles.</p>
+        </div>
+        <div class="alert info">
+          <strong>Interpretation Caution:</strong> Feature contributions quantify predictive influence under the fitted model and historical correlations—not causal treatment effects.
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Global Feature Importance (Mean |SHAP|)</h3>
+            <div id="chart-global-shap" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>Permutation Importance (Test ROC-AUC Drop)</h3>
+            <div id="chart-permutation" class="plot-box"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Feature Group Ablation (5-Fold CV ROC-AUC)</h3>
+            <div class="table-wrap"><table id="table-ablation"></table></div>
+          </div>
+          <div class="card">
+            <h3>Example Holdout Customer Explanations</h3>
+            <div id="example-explanations"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. CUSTOMER SEGMENTATION -->
+      <section id="sec-segmentation" class="panel">
+        <div class="section-header">
+          <h1>Customer Segmentation (Unsupervised K-Means)</h1>
+          <p class="subtitle">Clusters learned strictly without the Churn label; churn rate and revenue exposure evaluated post-hoc.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>PCA 2D Cluster Projection (600-Customer Stratified Sample)</h3>
+            <div id="chart-pca-clusters" class="plot-box"></div>
+          </div>
+          <div class="card">
+            <h3>K-Means Elbow &amp; Silhouette Selection</h3>
+            <div id="chart-kmeans-k" class="plot-box"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Cluster Profiles &amp; Retention Playbooks</h3>
+          <div class="table-wrap"><table id="table-clusters"></table></div>
+        </div>
+      </section>
+
+      <!-- 9. BUSINESS IMPACT & ROI -->
+      <section id="sec-roi" class="panel">
+        <div class="section-header">
+          <h1>Business Impact &amp; Retention ROI Simulator</h1>
+          <p class="subtitle">Interactive financial scenario model combining measured holdout recall/precision with operational retention assumptions.</p>
+        </div>
+        <div class="alert warning">
+          <strong>Simulation Disclaimer:</strong> Projected revenue protected and ROI are hypothetical operational simulations—not measured production A/B outcomes.
+        </div>
+        <div class="grid-2">
+          <div class="card form-grid">
+            <div class="field">
+              <label for="roi-base">Customer Base: <strong id="lbl-roi-base">100,000</strong></label>
+              <input id="roi-base" type="range" min="10000" max="300000" step="10000" value="100000" />
+            </div>
+            <div class="field">
+              <label for="roi-arpu">Avg Monthly ARPU ($): <strong id="lbl-roi-arpu">64.76</strong></label>
+              <input id="roi-arpu" type="range" min="25" max="150" step="1" value="65" />
+            </div>
+            <div class="field">
+              <label for="roi-margin">Gross Margin (%): <strong id="lbl-roi-margin">75%</strong></label>
+              <input id="roi-margin" type="range" min="30" max="95" step="5" value="75" />
+            </div>
+            <div class="field">
+              <label for="roi-horizon">Horizon (Months): <strong id="lbl-roi-horizon">12</strong></label>
+              <input id="roi-horizon" type="range" min="3" max="36" step="3" value="12" />
+            </div>
+            <div class="field">
+              <label for="roi-cost">Offer + Outreach Cost ($): <strong id="lbl-roi-cost">50</strong></label>
+              <input id="roi-cost" type="range" min="10" max="150" step="5" value="50" />
+            </div>
+            <div class="field">
+              <label for="roi-save">Assumed Save Rate (%): <strong id="lbl-roi-save">30%</strong></label>
+              <input id="roi-save" type="range" min="5" max="60" step="5" value="30" />
+            </div>
+          </div>
+          <div class="card">
+            <h3>Simulated Financial Impact</h3>
+            <div class="kpi-grid" id="roi-kpis"></div>
+            <div id="chart-roi-sensitivity" class="plot-box-sm"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Proposed Randomized A/B Validation Design</h3>
+          <div id="ab-design-box"></div>
+        </div>
+      </section>
+
+      <!-- 10. METHODOLOGY -->
+      <section id="sec-methodology" class="panel">
+        <div class="section-header">
+          <h1>Project Information &amp; Architecture</h1>
+          <p class="subtitle">Design principles, leakage prevention, and free-tier cloud optimization.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Engineering &amp; Statistical Rigor</h3>
+            <ul class="bullet-list">
+              <li><strong>Zero Data Leakage:</strong> Stratified 80/20 split performed before any median imputation, scaling, one-hot encoding, Optuna tuning, resampling, or threshold sweep.</li>
+              <li><strong>Fair Model Selection:</strong> Logistic Regression, Random Forest, XGBoost, and Dummy Baseline evaluated on identical 5-fold CV; final model chosen via OOF ROC-AUC, PR-AUC, and Brier calibration.</li>
+              <li><strong>Cost-Sensitive Thresholding:</strong> Validated OOF threshold (<code>0.325</code>) balances asymmetric FN ($350) vs FP ($50) costs within a 35% outreach budget.</li>
+              <li><strong>SQL &amp; Drift Readiness:</strong> PostgreSQL schema/queries preserved locally; PSI &amp; KS drift checks show <code>Max PSI = 0.0125</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Free-Tier Render + GHCR Deployment</h3>
+            <ul class="bullet-list">
+              <li><strong>Separated Environments:</strong> <code>requirements-prod.txt</code> omits Jupyter, Optuna, MLflow, XGBoost, Matplotlib, Streamlit, and SHAP.</li>
+              <li><strong>Exact Linear SHAP at Zero Overhead:</strong> Uses saved training-mean baseline (<code>models/explainer_baseline.json</code>) for mathematically exact <code>LinearExplainer</code> values in pure NumPy.</li>
+              <li><strong>Single Service &amp; Precomputed Analytics:</strong> FastAPI serves both the HTML5/Plotly.js UI and REST API with 1 Uvicorn worker, <code>OMP_NUM_THREADS=1</code>, and read-only <code>reports/analytics_bundle.json</code>.</li>
+              <li><strong>Cold Starts:</strong> Free Render instances sleep after inactivity; initial requests wake cleanly without keep-alive hacks.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

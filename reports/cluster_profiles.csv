@@ -1,0 +1,4 @@
+cluster,customer_count,churn_rate,avg_tenure,avg_monthly_charges,avg_total_charges,total_monthly_revenue,at_risk_monthly_revenue,avg_services,month_to_month_pct,fiber_pct,autopay_pct,customer_share,segment_name,retention_recommendation
+0,1939,0.1233,28.0959,24.1471,672.5684,46821.25,6611.2,1.1681,0.4234,0.0,0.4136,0.2753,Budget Steady Loyalists,Low-touch automated retention; focus on gentle cross-sell of value-added services and autopay enrollment.
+1,2890,0.4433,16.0536,71.9654,1121.9546,207980.0,98356.0,3.1789,0.8626,0.5713,0.3031,0.4103,High-Spend At-Risk Newcomers,"Target immediately with 1-year contract upgrade discounts, onboarding check-ins, and security/tech-support bundle trials."
+2,2214,0.1576,57.4151,90.9283,5202.9155,201315.35,34163.65,4.6581,0.2534,0.6527,0.6269,0.3144,High-Value Loyalists,"Protect VIP revenue with proactive loyalty perks, multi-year renewal incentives, and dedicated priority support."

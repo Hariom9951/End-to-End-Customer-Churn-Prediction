@@ -1,0 +1,8 @@
+ablation_experiment,cv_roc_auc_mean,cv_roc_auc_std,auc_drop_vs_full
+Drop Contract,0.8443,0.0147,0.0062
+Drop Internet & Add-on Services,0.8446,0.0129,0.0059
+Drop Tenure & Lifecycle,0.8467,0.0152,0.0038
+Drop Payment & Billing,0.847,0.0141,0.0035
+Drop Charges (Monthly & Total),0.8479,0.0131,0.0026
+Drop Demographics,0.8505,0.0146,0.0001
+Full Feature Set,0.8505,0.0141,0.0

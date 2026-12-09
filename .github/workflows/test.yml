@@ -1,4 +1,4 @@
-name: Run Tests
+name: CI/CD - Lint, Test, Smoke Check, GHCR & Render
 
 on:
   push:
@@ -6,21 +6,144 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/hariom9951/end-to-end-customer-churn-prediction
+
 jobs:
-  test:
+  lint-test-and-artifacts:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - name: 2. Set up Python 3.12 & install dev dependencies
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-*.txt
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: 3. Run Ruff linter
+        run: ruff check src api dashboard tests sql/load_data.py
 
-      - name: Run tests
+      - name: 4. Run Pytest suite
         run: pytest tests/ -v
+
+      - name: 5. Verify required production model & analytics artifacts
+        run: |
+          for f in \
+            models/churn_pipeline.joblib \
+            models/threshold_config.json \
+            models/model_metadata.json \
+            models/explainer_baseline.json \
+            reports/analytics_bundle.json; do
+            test -s "$f" || (echo "Missing or empty artifact: $f" && exit 1)
+          done
+
+  build-smoke-and-publish:
+    needs: lint-test-and-artifacts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 6. Build production Docker image (local load for smoke test)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE_NAME }}:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 7 & 8. Run smoke tests under Render free-tier limits (512MB RAM / 0.1 CPU)
+        run: |
+          docker images ${{ env.IMAGE_NAME }}:ci-test
+          docker run -d --name churn-smoke \
+            --memory=512m --cpus=0.1 \
+            -e PORT=10000 \
+            -p 10000:10000 \
+            ${{ env.IMAGE_NAME }}:ci-test
+
+          trap "docker logs churn-smoke; docker rm -f churn-smoke" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:10000/health > /dev/null; then
+              echo "Container healthy after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+
+          curl -sf http://127.0.0.1:10000/health | grep -q '"status":"ok"'
+          curl -sf http://127.0.0.1:10000/model-info | grep -q '"selected_threshold"'
+          curl -sf http://127.0.0.1:10000/api/analytics | grep -q '"eda"'
+          curl -sf http://127.0.0.1:10000/ | grep -q "Telco Churn Intelligence"
+          curl -sf -X POST http://127.0.0.1:10000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"gender":"Female","SeniorCitizen":0,"Partner":"No","Dependents":"No","tenure":3,"PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic","OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No","StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":89.5,"TotalCharges":268.5}' \
+            | grep -q '"churn_probability"'
+
+          docker stats --no-stream churn-smoke
+
+      - name: 9. Log in to GitHub Container Registry (main branch only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (latest + immutable SHA tag)
+        id: meta
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Push verified image to GHCR
+        id: push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 10. Trigger Render deployment webhook (if configured)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          RENDER_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMG_DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          if [ -z "$RENDER_HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret is not set; skipping automatic Render trigger."
+            exit 0
+          fi
+          case "$RENDER_HOOK" in
+            *\?*) TARGET_URL="${RENDER_HOOK}&imgDigest=${IMG_DIGEST}" ;;
+            *)    TARGET_URL="${RENDER_HOOK}?imgDigest=${IMG_DIGEST}" ;;
+          esac
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$TARGET_URL")
+          echo "Render deploy hook triggered (HTTP status: $HTTP_CODE)."
+          test "$HTTP_CODE" -ge 200 -a "$HTTP_CODE" -lt 400

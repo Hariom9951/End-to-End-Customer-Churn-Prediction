@@ -1,52 +1,193 @@
-# src/features.py
+"""Leakage-free feature engineering and Scikit-learn preprocessing pipelines."""
+
+from __future__ import annotations
+
+import numpy as np
 import pandas as pd
-from sklearn.preprocessing import LabelEncoder
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from src.schema_constants import RAW_FEATURE_COLUMNS
+
+ENGINEERED_NUMERIC_FEATURES = [
+    "charges_per_month",
+    "charge_ratio_to_monthly",
+    "num_services",
+]
+
+ENGINEERED_BINARY_FEATURES = [
+    "is_long_tenure",
+    "is_new_customer",
+    "high_risk",
+    "has_auto_payment",
+    "has_protection_bundle",
+]
+
+RAW_NUMERIC_FEATURES = [
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+]
+
+RAW_CATEGORICAL_FEATURES = [
+    "gender",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod",
+]
+
 
 def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
+    """Create row-wise domain features without fitting any dataset statistics.
 
-    # --- Interaction features ---
+    All transformations depend solely on values within each customer row so this
+    function is safe from data leakage and identical across training & inference.
+    """
+    feat = df.copy()
 
-    # How much does this customer pay per month on average?
-    # Normalizes TotalCharges for tenure length
-    df["charges_per_month"] = df["TotalCharges"] / (df["tenure"] + 1)
+    if "TotalCharges" in feat.columns:
+        feat["TotalCharges"] = pd.to_numeric(feat["TotalCharges"], errors="coerce")
 
-    # Is this a long-term loyal customer?
-    # EDA showed churners are concentrated in first 10 months
-    df["is_long_tenure"] = (df["tenure"] > 24).astype(int)
-
-    # Is this a new customer? High risk group from EDA
-    df["is_new_customer"] = (df["tenure"] <= 6).astype(int)
-
-    # How many services does this customer have?
-    # More services = more locked in = less likely to churn
-    df["num_services"] = (
-        (df["PhoneService"] == "Yes").astype(int) +
-        (df["InternetService"] != "No").astype(int) +
-        (df["StreamingTV"] == "Yes").astype(int) +
-        (df["StreamingMovies"] == "Yes").astype(int) +
-        (df["OnlineBackup"] == "Yes").astype(int) +
-        (df["OnlineSecurity"] == "Yes").astype(int)
+    # Effective average monthly charge over tenure (safe for tenure=0 or NaN TotalCharges)
+    feat["charges_per_month"] = np.where(
+        feat["TotalCharges"].notna(),
+        feat["TotalCharges"] / (feat["tenure"] + 1.0),
+        np.nan,
     )
 
-    # High monthly charges + month-to-month = highest risk combo
-    df["high_risk"] = (
-        (df["MonthlyCharges"] > 65) &
-        (df["Contract"] == "Month-to-month")
+    # Ratio of historical effective charge to current monthly bill (>1 or <1 highlights rate changes)
+    feat["charge_ratio_to_monthly"] = np.where(
+        feat["charges_per_month"].notna() & (feat["MonthlyCharges"] > 0),
+        feat["charges_per_month"] / feat["MonthlyCharges"],
+        np.nan,
+    )
+
+    # Tenure lifecycle indicators informed by domain & EDA
+    feat["is_long_tenure"] = (feat["tenure"] > 24).astype(int)
+    feat["is_new_customer"] = (feat["tenure"] <= 6).astype(int)
+
+    # Service adoption breadth (higher service stickiness reduces churn risk)
+    feat["num_services"] = (
+        (feat["PhoneService"] == "Yes").astype(int)
+        + (feat["InternetService"] != "No").astype(int)
+        + (feat["StreamingTV"] == "Yes").astype(int)
+        + (feat["StreamingMovies"] == "Yes").astype(int)
+        + (feat["OnlineBackup"] == "Yes").astype(int)
+        + (feat["OnlineSecurity"] == "Yes").astype(int)
+    )
+
+    # High-risk pricing + flexible contract interaction
+    feat["high_risk"] = (
+        (feat["MonthlyCharges"] > 65.0) & (feat["Contract"] == "Month-to-month")
     ).astype(int)
 
-    # --- Encode categoricals ---
-    cat_cols = df.select_dtypes(include="object").columns
-    for col in cat_cols:
-        df[col] = LabelEncoder().fit_transform(df[col].astype(str))
+    # Automatic vs manual payment friction indicator
+    feat["has_auto_payment"] = (
+        feat["PaymentMethod"]
+        .isin(["Bank transfer (automatic)", "Credit card (automatic)"])
+        .astype(int)
+    )
 
-    print(f"Features shape: {df.shape}")
-    print(f"New features added: charges_per_month, is_long_tenure, is_new_customer, num_services, high_risk")
-    return df
+    # Protection/support bundle indicator
+    feat["has_protection_bundle"] = (
+        (feat["OnlineSecurity"] == "Yes")
+        | (feat["TechSupport"] == "Yes")
+        | (feat["DeviceProtection"] == "Yes")
+    ).astype(int)
 
-if __name__ == "__main__":
-    from ingest import load_data
-    df = load_data("data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv")
-    df = engineer_features(df)
-    print(df.head())
-    print(df.dtypes)
+    return feat
+
+
+class FeatureEngineer(BaseEstimator, TransformerMixin):
+    """Scikit-learn compatible transformer applying leakage-free domain features."""
+
+    def fit(self, X: pd.DataFrame, y: pd.Series | None = None) -> FeatureEngineer:
+        return self
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        if not isinstance(X, pd.DataFrame):
+            X = pd.DataFrame(X, columns=RAW_FEATURE_COLUMNS)
+        return engineer_features(X)
+
+    def get_feature_names_out(self, input_features=None) -> np.ndarray:
+        cols = (
+            RAW_FEATURE_COLUMNS
+            + ENGINEERED_NUMERIC_FEATURES
+            + ENGINEERED_BINARY_FEATURES
+        )
+        return np.asarray(cols, dtype=object)
+
+
+def build_preprocessor(scale_numeric: bool = True) -> ColumnTransformer:
+    """Build ColumnTransformer for numeric imputation/scaling and categorical encoding.
+
+    All statistics (medians, means/stds, category vocabularies) are learned ONLY
+    during .fit() on training folds, preventing any train-test or CV leakage.
+    """
+    numeric_cols = [
+        "tenure",
+        "MonthlyCharges",
+        "TotalCharges",
+        "charges_per_month",
+        "charge_ratio_to_monthly",
+        "num_services",
+    ]
+    binary_cols = [
+        "SeniorCitizen",
+        "is_long_tenure",
+        "is_new_customer",
+        "high_risk",
+        "has_auto_payment",
+        "has_protection_bundle",
+    ]
+
+    numeric_steps: list[tuple[str, object]] = [("imputer", SimpleImputer(strategy="median"))]
+    if scale_numeric:
+        numeric_steps.append(("scaler", StandardScaler()))
+
+    numeric_pipe = Pipeline(steps=numeric_steps)
+    binary_pipe = Pipeline(steps=[("imputer", SimpleImputer(strategy="most_frequent"))])
+    categorical_pipe = Pipeline(
+        steps=[
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            (
+                "encoder",
+                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+            ),
+        ]
+    )
+
+    return ColumnTransformer(
+        transformers=[
+            ("num", numeric_pipe, numeric_cols),
+            ("bin", binary_pipe, binary_cols),
+            ("cat", categorical_pipe, RAW_CATEGORICAL_FEATURES),
+        ],
+        remainder="drop",
+        verbose_feature_names_out=False,
+    )
+
+
+def build_preprocessing_pipeline(scale_numeric: bool = True) -> Pipeline:
+    """Return full FeatureEngineer + ColumnTransformer preprocessing Pipeline."""
+    return Pipeline(
+        steps=[
+            ("feature_engineer", FeatureEngineer()),
+            ("preprocessor", build_preprocessor(scale_numeric=scale_numeric)),
+        ]
+    )

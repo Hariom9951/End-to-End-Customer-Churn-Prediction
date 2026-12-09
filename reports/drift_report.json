@@ -1,0 +1,182 @@
+[
+  {
+    "feature": "MonthlyCharges",
+    "feature_type": "numeric",
+    "psi": 0.01249,
+    "test_name": "KS Two-Sample",
+    "statistic": 0.0321,
+    "p_value": 0.1912,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "predicted_churn_probability",
+    "feature_type": "model_output",
+    "psi": 0.00986,
+    "test_name": "KS Two-Sample",
+    "statistic": 0.0281,
+    "p_value": 0.3282,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "TotalCharges",
+    "feature_type": "numeric",
+    "psi": 0.00831,
+    "test_name": "KS Two-Sample",
+    "statistic": 0.0294,
+    "p_value": 0.2791,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "tenure",
+    "feature_type": "numeric",
+    "psi": 0.00665,
+    "test_name": "KS Two-Sample",
+    "statistic": 0.0212,
+    "p_value": 0.6835,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "OnlineBackup",
+    "feature_type": "categorical",
+    "psi": 0.00443,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.0847,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "MultipleLines",
+    "feature_type": "categorical",
+    "psi": 0.00302,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.1868,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "StreamingTV",
+    "feature_type": "categorical",
+    "psi": 0.00279,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.2094,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "PhoneService",
+    "feature_type": "categorical",
+    "psi": 0.00168,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.1925,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "StreamingMovies",
+    "feature_type": "categorical",
+    "psi": 0.00103,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.5618,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "TechSupport",
+    "feature_type": "categorical",
+    "psi": 0.00078,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.6473,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "DeviceProtection",
+    "feature_type": "categorical",
+    "psi": 0.00044,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.7786,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "PaymentMethod",
+    "feature_type": "categorical",
+    "psi": 0.0004,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.9291,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "gender",
+    "feature_type": "categorical",
+    "psi": 0.00037,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.5395,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "OnlineSecurity",
+    "feature_type": "categorical",
+    "psi": 0.00034,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.8265,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "Dependents",
+    "feature_type": "categorical",
+    "psi": 0.00029,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.5858,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "InternetService",
+    "feature_type": "categorical",
+    "psi": 0.00024,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.8751,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "Partner",
+    "feature_type": "categorical",
+    "psi": 0.00018,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.6724,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "Contract",
+    "feature_type": "categorical",
+    "psi": 0.00014,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.9216,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "PaperlessBilling",
+    "feature_type": "categorical",
+    "psi": 0.0001,
+    "test_name": "Chi-Square",
+    "statistic": null,
+    "p_value": 0.7589,
+    "drift_status": "No Drift (Stable)"
+  },
+  {
+    "feature": "SeniorCitizen",
+    "feature_type": "numeric",
+    "psi": 0.0,
+    "test_name": "KS Two-Sample",
+    "statistic": 0.0057,
+    "p_value": 1.0,
+    "drift_status": "No Drift (Stable)"
+  }
+]

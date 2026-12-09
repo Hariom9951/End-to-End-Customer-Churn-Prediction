@@ -1,0 +1,3 @@
+policy,precision,recall,targeted_customers_100k,targeted_pct_of_base,true_churners_captured,simulated_customers_saved,campaign_cost_usd,simulated_gross_rev_protected_12m,simulated_margin_protected_12m,unaddressed_fn_margin_loss_12m,simulated_net_benefit_usd,simulated_roi_pct
+Default Threshold (0.50),0.6765,0.5535,21718,0.2172,14691,4407,1085876.51,3425153.53,2568865.15,6908220.28,1482988.64,136.6
+Validated Threshold (0.33),0.54,0.7406,36409,0.3641,19659,5898,1820440.03,4583418.01,3437563.51,4012559.09,1617123.48,88.8

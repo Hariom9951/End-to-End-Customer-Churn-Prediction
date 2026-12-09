@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# MLflow tracking & local secrets
+mlruns/
+mlruns.db
+*.db
+.env
+.ruff_cache/

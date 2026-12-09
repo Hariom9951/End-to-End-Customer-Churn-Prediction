@@ -1,0 +1,40 @@
+{
+  "logistic_regression": {
+    "best_cv_roc_auc": 0.850538,
+    "n_trials": 25,
+    "best_params": {
+      "C": 4.746055879838281,
+      "penalty": "l2",
+      "class_weight": null,
+      "solver": "liblinear",
+      "max_iter": 1000
+    }
+  },
+  "random_forest": {
+    "best_cv_roc_auc": 0.847849,
+    "n_trials": 25,
+    "best_params": {
+      "n_estimators": 400,
+      "max_depth": 9,
+      "min_samples_split": 7,
+      "min_samples_leaf": 10,
+      "max_features": "log2",
+      "class_weight": "balanced"
+    }
+  },
+  "xgboost": {
+    "best_cv_roc_auc": 0.850142,
+    "n_trials": 25,
+    "best_params": {
+      "n_estimators": 250,
+      "max_depth": 2,
+      "learning_rate": 0.044205388326135645,
+      "subsample": 0.9383340979669932,
+      "colsample_bytree": 0.5137581087671035,
+      "min_child_weight": 6,
+      "reg_alpha": 0.05979307400268777,
+      "reg_lambda": 5.4742426916403994,
+      "scale_pos_weight": 2.2604875271204117
+    }
+  }
+}

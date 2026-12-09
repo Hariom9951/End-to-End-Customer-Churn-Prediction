@@ -1,0 +1,6 @@
+# Development, linting, testing, and optional local Streamlit dashboard dependencies
+-r requirements-train.txt
+pytest>=7.4.0,<10.0.0
+httpx>=0.26.0,<0.29.0
+ruff>=0.4.0,<0.18.0
+streamlit>=1.50.0,<1.60.0
