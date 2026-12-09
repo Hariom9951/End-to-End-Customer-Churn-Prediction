@@ -47,32 +47,42 @@ Subscription telecom providers lose disproportionate recurring revenue when high
 ```mermaid
 flowchart TB
     subgraph Offline["Offline / CI Training Environment (requirements-train.txt)"]
-        A[Raw Telco CSV + Pandera Validation] --> B[Stratified 80/20 Split]
-        B --> C[FeatureEngineer + ColumnTransformer in 5-Fold CV]
-        C --> D[Optuna Tuning: LR / RF / XGBoost + Imbalance Eval]
-        D --> E[OOF Selection, Calibration & Cost-Sensitive Threshold]
-        E --> F[SHAP LinearExplainer Baseline + Analytics Bundle]
-        A --> G[K-Means Segmentation + PostgreSQL Analytics]
+        A["Raw Telco CSV + Pandera Validation"] --> B["Stratified 80/20 Split"]
+        B --> C["FeatureEngineer + ColumnTransformer in 5-Fold CV"]
+        C --> D["Optuna Tuning: LR / RF / XGBoost + Imbalance Evaluation"]
+        D --> E["OOF Selection, Calibration and Cost-Sensitive Threshold"]
+        E --> F["SHAP LinearExplainer Baseline + Analytics Bundle"]
+        A --> G["K-Means Segmentation + PostgreSQL Analytics"]
     end
 
     subgraph Artifacts["Packaged Read-Only Production Artifacts"]
-        M1[models/churn_pipeline.joblib]
-        M2[models/threshold_config.json & model_metadata.json]
-        M3[models/explainer_baseline.json]
-        M4[reports/analytics_bundle.json - 226.8 KB]
+        M1["models/churn_pipeline.joblib"]
+        M2["Threshold Configuration and Model Metadata"]
+        M3["models/explainer_baseline.json"]
+        M4["reports/analytics_bundle.json"]
     end
 
-    subgraph Prod["Single Render Free Web Service (512 MB RAM / 0.1 CPU, requirements-prod.txt)"]
-        API[FastAPI + 1 Uvicorn Worker on PORT 10000]
-        UI[HTML5 / CSS3 / JS + Plotly.js Dashboard at /]
-        REST[/predict, /predict/batch, /health, /model-info, /docs]
+    subgraph Prod["Render Free Web Service (512 MB RAM / 0.1 CPU)"]
+        API["FastAPI + Single Uvicorn Worker"]
+        UI["HTML5 / CSS3 / JavaScript + Plotly.js Dashboard"]
+        REST["Endpoints: /predict, /predict/batch, /health, /model-info, /docs"]
         API --> UI
         API --> REST
     end
 
-    F --> Artifacts
-    Artifacts --> API
-    GHCR[ghcr.io/hariom9951/end-to-end-customer-churn-prediction:latest] --> Prod
+    E --> M1
+    E --> M2
+    F --> M3
+    F --> M4
+    G --> M4
+
+    M1 --> GHCR
+    M2 --> GHCR
+    M3 --> GHCR
+    M4 --> GHCR
+
+    GHCR["Docker Image - GitHub Container Registry"] --> API
+    UI --> USER["Live Customer Churn Analytics Dashboard"]
 ```
 
 ---
